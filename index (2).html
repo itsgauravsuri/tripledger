@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trip Profit Calculator</title>
+<style>
+:root{--navy:#0f2a52;--navy2:#1c3d73;--lb:#e8f1fc;--lb2:#cfe2f8;--ink:#1a2333;--mut:#6b778c;--line:#e4e9f1;--bg:#f6f8fb;--ok:#14804a;--bad:#c0392b;--warn:#b7791f}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:flex;min-height:100vh}
+.side{width:210px;background:var(--navy);color:#fff;padding:20px 14px;position:sticky;top:0;height:100vh;flex-shrink:0}
+.brand{font-weight:700;font-size:16px;padding:4px 10px 22px;line-height:1.25}.brand small{display:block;font-weight:400;opacity:.65;font-size:12px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#c9d6ee;padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:4px;transition:.15s}
+.nav button:hover{background:var(--navy2)}.nav button.on{background:var(--lb);color:var(--navy);font-weight:600}
+.main{flex:1;padding:28px 24px;min-width:0;background:var(--bg)}
+h1{font-size:22px;margin:0;color:var(--navy)}h2{font-size:16px;margin:0 0 12px;color:var(--navy)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.sub{color:var(--mut);margin-top:4px}
+.btn{background:var(--navy);color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:600;transition:.15s}
+.btn:hover{background:var(--navy2)}.btn.big{padding:11px 20px;font-size:15px}
+.btn.s{background:var(--lb);color:var(--navy)}.btn.s:hover{background:var(--lb2)}
+.btn.d{background:#fdecea;color:var(--bad)}.btn.d:hover{background:#f9d4cf}.btn.sm{padding:5px 10px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(15,42,82,.06);padding:16px 18px}
+.card .l{color:var(--mut);font-size:12.5px}.card .v{font-size:20px;overflow-wrap:anywhere;font-weight:700;color:var(--navy);margin-top:6px}
+.v.pos{color:var(--ok)}.v.neg{color:var(--bad)}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(15,42,82,.06)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th{background:var(--lb);color:var(--navy);text-align:left;padding:9px 8px;font-size:12.5px;white-space:nowrap}
+th.sr{cursor:pointer}th.sr:hover{background:var(--lb2)}
+td{padding:9px 8px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:top}td .note{margin-top:2px}
+tr.clk{cursor:pointer}tr.clk:hover td{background:#f3f7fd}
+.n{text-align:right}tfoot td{font-weight:700;background:var(--lb);border-top:2px solid var(--lb2)}
+.empty{padding:32px;text-align:center;color:var(--mut)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{background:none;border:0;padding:10px 16px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;font-weight:600}
+.tabs button.on{color:var(--navy);border-color:var(--navy)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.bar input,.bar select{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:200px}
+.bar .sp{flex:1}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.t-Paid{background:#e3f6ec;color:var(--ok)}.t-Partial{background:#fdf3dc;color:var(--warn)}.t-Pending{background:#fdecea;color:var(--bad)}
+.brk{display:grid;grid-template-columns:130px 1fr 190px;gap:10px;align-items:center;margin:9px 0}
+.track{height:9px;background:var(--lb);border-radius:9px;overflow:hidden}.fill{height:100%;background:var(--navy);border-radius:9px;transition:width .4s}
+.ov{position:fixed;inset:0;background:rgba(15,42,82,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov.on{display:flex}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:pop .15s}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.fg{margin-bottom:12px}.fg label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 11px;border:1px solid var(--lb2);border-radius:8px;background:#fff}
+.fg input:focus,.fg select:focus,.fg textarea:focus,.bar input:focus{outline:2px solid var(--lb2);border-color:var(--navy)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--bad);font-size:13px;margin-bottom:10px;min-height:0}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:99}
+.note{color:var(--mut);font-size:12.5px}select{padding:8px 10px;border:1px solid var(--lb2);border-radius:8px;background:#fff;cursor:pointer}.rg{font-size:12.5px;color:var(--mut);margin-top:3px}.rg.neg{color:var(--bad)}
+.ic{width:18px;height:18px;flex-shrink:0}input[type=file]{max-width:100%}.sh{display:none}
+.main>*{max-width:1240px;margin-left:auto;margin-right:auto}
+.btn:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--lb2);outline-offset:2px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}.line:first-child{border-top:0}
+.pdfopts{display:grid;gap:10px}.pdfopts .btn{text-align:left;padding:12px 16px}.pdfopts small{display:block;font-weight:400;opacity:.8;margin-top:2px}
+@media(max-width:900px){.side{width:176px}.main{padding:22px 18px}}
+@media(max-width:760px){
+.app{display:block}
+.side{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 -4px 16px rgba(15,42,82,.2)}
+.brand{display:none}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.nav button{flex-direction:column;justify-content:center;gap:3px;margin:0;padding:7px 2px;font-size:11px;text-align:center;white-space:nowrap}
+.lg{display:none}.sh{display:inline}
+.main{padding:16px 14px 92px}h1{font-size:19px}.top{margin-bottom:14px}.top>.btn.big{width:100%}
+.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:12px 14px}.card .v{font-size:16px}
+.bar input,.bar select{min-width:0;flex:1 1 140px}.bar .btn{flex:1 1 auto}
+.tabs{overflow-x:auto}.tabs button{white-space:nowrap;padding:10px 12px}
+.row2{grid-template-columns:1fr}.brk{grid-template-columns:84px 1fr 120px}.rgrid{grid-template-columns:1fr}
+input,select,textarea{font-size:16px!important}.btn{min-height:42px}.btn.sm{min-height:36px;padding:7px 12px}
+.ov{align-items:flex-end;padding:0}.modal{max-width:none;border-radius:16px 16px 0 0;max-height:92vh;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+#toast{bottom:90px;max-width:90%;text-align:center}
+.tw:not(.plain){background:none;border:0;box-shadow:none;overflow:visible}
+.tw:not(.plain) table,.tw:not(.plain) tbody,.tw:not(.plain) tfoot{display:block;width:100%;min-width:0}
+.tw:not(.plain) tbody>tr:first-child{display:none}
+.tw:not(.plain) tr{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(15,42,82,.06);margin-bottom:10px;padding:8px 12px}
+.tw:not(.plain) td{display:block;position:relative;border:0;padding:5px 0 5px 42%;white-space:normal;text-align:right}
+.tw:not(.plain) td::before{content:attr(data-label);position:absolute;left:0;top:5px;width:40%;color:var(--mut);font-weight:600;font-size:12.5px;text-align:left}
+.tw:not(.plain) td:not([data-label])::before{display:none}
+.tw:not(.plain) td:first-child{font-size:15px;border-bottom:1px solid var(--line);padding:0 0 8px;margin-bottom:4px;text-align:left}.tw:not(.plain) td:first-child::before{display:none}
+.tw:not(.plain) td:last-child:not([data-label]){display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 0;text-align:left}
+.tw:not(.plain) tfoot tr{background:var(--lb)}.tw:not(.plain) tfoot td{font-size:inherit;border:0;margin:0}
+}
+@media print{.side,.bar,.no-print,.tabs{display:none!important}.main{padding:0;background:#fff}.card,.tw{box-shadow:none}}
+
+.app.off{display:none}
+.login,.boot{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;padding:16px;z-index:200}
+.login{display:none}.boot{flex-direction:column;gap:14px;color:#fff;text-align:center;font-size:15px}
+.lcard{background:#fff;border-radius:14px;width:100%;max-width:380px;padding:28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.lbrand{font-weight:700;font-size:20px;color:var(--navy);margin-bottom:18px;line-height:1.25}.lbrand small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:3px}
+.lcard .fg input{padding:11px 12px}.lcard .btn{width:100%}.lcard .btn:disabled{opacity:.65;cursor:default}.lcard .note{margin-top:14px;text-align:center}
+.sidefoot{position:absolute;left:14px;right:14px;bottom:16px;color:#c9d6ee;font-size:12.5px;display:grid;gap:8px}.sidefoot .who{font-weight:600;color:#fff;font-size:13.5px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#7ee2a8}.dot.saving{background:#f5c26b}.dot.error{background:#ff8a7a}
+@media(max-width:760px){.sidefoot{display:none}}
+</style></head><body>
+<div class="boot" id="boot">Loading…</div>
+<div class="login" id="login"><form class="lcard" onsubmit="doLogin(event)" autocomplete="on"><div class="lbrand">Trip Profit Calculator<small>Travel business tool</small></div><div class="err" id="lerr" role="alert"></div>
+<div class="fg"><label for="lu">Username</label><input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+<div class="fg"><label for="lp">Password</label><input id="lp" name="password" type="password" autocomplete="current-password"></div>
+<button class="btn big" id="lbtn" type="submit">Sign in</button><div class="note">Private access. Accounts are created by the administrator.</div></form></div>
+<div class="app off" id="app"><aside class="side"><div class="brand">Trip Profit Calculator<small>Travel business tool</small></div>
+<div class="nav" id="nav"></div><div class="sidefoot" id="sidefoot"></div></aside><main class="main" id="main"></main></div>
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=s=>document.querySelector(s);
+const sum=(a,f)=>a.reduce((x,y)=>x+(+f(y)||0),0);
+const inr=n=>(n<0?'-':'')+'₹'+Math.abs(Math.round((+n||0)*100)/100).toLocaleString('en-IN');
+const uid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d?new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const fds=d=>d?new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const CATS=['Hotels','Transport','Activities','Meals','Tour Captain','Guide','Permits','Other Expenses'];
+const SRCS=['Direct','Agent / Partner','Instagram','WhatsApp','Website','Referral','Other'];
+const srcT=c=>(c.src||'Direct')+(c.srcName?' ('+c.srcName+')':'');
+const DMT={tbd:'Not decided yet',disc:'Discount given',full:'Full price (no discount)'};
+const PBY=['Us (our account)','Agent / Partner (they hold it)'];
+const isAg=id=>val(id).startsWith('Agent');
+const num=x=>{const n=Number(x);return isFinite(n)?n:0};
+function migrate(d){d.trips=(d.trips||[]).filter(t=>t&&typeof t==='object');d.trips.forEach(t=>{t.id=t.id||uid();t.name=t.name||'Untitled trip';t.dest=t.dest||'';t.clients=Array.isArray(t.clients)?t.clients:[];t.expenses=Array.isArray(t.expenses)?t.expenses:[];t.rooms=Array.isArray(t.rooms)?t.rooms:[];
+t.clients.forEach(c=>{c.id=c.id||uid();c.name=c.name||'';c.phone=c.phone||'';c.price=num(c.price);c.disc=num(c.disc);c.payments=Array.isArray(c.payments)?c.payments:[];c.payments.forEach(p=>{p.id=p.id||uid();p.amt=num(p.amt);if(p.by==='agent')p.got=num(p.got)})});
+t.expenses.forEach(e=>{e.id=e.id||uid();e.cat=e.cat||'Other Expenses';e.vendor=e.vendor||'';e.total=num(e.total);e.paid=num(e.paid);e.max=num(e.max)});
+t.rooms.forEach(r=>{r.id=r.id||uid();r.guests=Array.isArray(r.guests)?r.guests.filter(g=>t.clients.some(c=>c.id===g)):[];if(!['Double','Triple','Quad','Private'].includes(r.type))r.type='Double'})});return d}
+let S={trips:[]};
+let V='dash',CUR=null,TAB='ov',SEARCH='',FSEL=null,FQ='',FF='all',ECAT='all',SORT={},TM='all',TF='',TTO='',SRCF='all';
+const T=id=>S.trips.find(t=>t.id===id);
+const recv=c=>sum(c.payments,p=>p.amt);
+const FT=()=>S.trips.filter(t=>(TM==='all'||(t.dep||'').slice(0,7)===TM)&&(!TF||t.dep>=TF)&&(!TTO||t.dep<=TTO));
+const mlabel=m=>new Date(m+'-01T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'});
+const tfbar=()=>{const ms=[...new Set(S.trips.map(t=>(t.dep||'').slice(0,7)).filter(Boolean))].sort().reverse();
+return `<div class="bar"><select onchange="TM=this.value;R()"><option value="all">All months</option>${ms.map(m=>`<option value="${m}" ${TM===m?'selected':''}>${mlabel(m)}</option>`).join('')}</select><span class="note">Departure from</span><input type="date" value="${TF}" onchange="TF=this.value;R()"><span class="note">to</span><input type="date" value="${TTO}" onchange="TTO=this.value;R()">${TM!=='all'||TF||TTO?`<button class="btn sm s" onclick="TM='all';TF='';TTO='';R()">Clear filter</button>`:''}</div>`};
+const cf=t=>{const q=SEARCH.toLowerCase();return t.clients.filter(c=>(!q||c.name.toLowerCase().includes(q)||c.phone.includes(q))&&(SRCF==='all'||(c.src||'Direct')===SRCF))};
+const srcSum=t=>{if(!t.clients.length)return'<div class="note">No clients yet.</div>';const m={};t.clients.forEach(c=>{const k=c.src||'Direct';m[k]=m[k]||{n:0,r:0,l:0};m[k].n++;m[k].r+=ph(c);m[k].l+=pl(c)});
+return `<div class="tw" style="border:0;box-shadow:none"><table style="min-width:0"><tr><th>Source</th><th class="n">Travellers</th><th class="n">Revenue</th></tr>${Object.entries(m).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.n}</td><td class="n">${rgn(v.l,v.r)}</td></tr>`).join('')}</table></div>`};
+const stat=c=>{const r=recv(c);return ph(c)>0&&r>=ph(c)?'Paid':r>0?'Partial':'Pending'};
+/* scenarios: 'w' = worst (discount given, vendor max quote), 'b' = best (full price, vendor min quote) */
+const cp=(c,m)=>{const d=+c.disc||0;if(d<=0||c.dm==='full')return c.price;if(c.dm==='disc')return c.price-d;return m==='w'?c.price-d:c.price};
+const ph=c=>cp(c,'b'),pl=c=>cp(c,'w');
+const ep=(e,m)=>m==='w'&&e.max>e.total?e.max:e.total;
+const rgn=(a,z)=>a===z?inr(a):inr(Math.min(a,z))+' to '+inr(Math.max(a,z));
+const rg=(w,b,k)=>rgn(w[k],b[k]);
+const agDue=c=>sum(c.payments.filter(p=>p.by==='agent'),p=>p.amt-(p.got||0));
+const agSum=t=>{const m={};t.clients.forEach(c=>{const d=agDue(c);if(d>0){const k=c.srcName||c.src||'Direct';m[k]=m[k]||{n:0,d:0};m[k].n++;m[k].d+=d}});
+return `<div class="tw" style="border:0;box-shadow:none"><table style="min-width:0"><tr><th>Agent / Source</th><th class="n">Clients</th><th class="n">Amount to receive</th></tr>${Object.entries(m).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.n}</td><td class="n">${inr(v.d)}</td></tr>`).join('')}</table></div>`};
+const undec=c=>(+c.disc||0)>0&&c.dm!=='disc'&&c.dm!=='full';
+const both=t=>[calc(t,'w'),calc(t,'b')];
+const priceCell=c=>{if(!undec(c))return inr(ph(c))+((+c.disc>0)?`<div class="note">${c.dm==='disc'?'discount given':'full price'}</div>`:'');
+const late=c.ddate&&c.ddate<today();return inr(c.price)+`<div class="note">${inr(c.price-c.disc)} if advance${c.ddate?' by '+fds(c.ddate):''}</div>`+(late?'<span class="tag t-Pending">Deadline passed</span>':'')};
+const calc=(t,m='b')=>{const rev=sum(t.clients,c=>cp(c,m)),coll=sum(t.clients,recv),exp=sum(t.expenses,e=>ep(e,m)),pv=sum(t.expenses,e=>e.paid),profit=rev-exp,ag=sum(t.clients,agDue);
+return{rev,coll,ag,pend:rev-coll,exp,pv,vp:exp-pv,profit,m:rev>0?profit/rev*100:0}};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2200)}
+/* modal */
+let OK=null;
+function openM(title,body,label,fn){OK=fn;$('#modal').innerHTML=`<h2>${title}</h2><div class="err" id="err"></div>${body}<div class="acts"><button class="btn s" onclick="closeM()">Cancel</button>${label?`<button class="btn" onclick="submitM()">${label}</button>`:''}</div>`;$('#ov').classList.add('on');const i=$('#modal input,#modal select');i&&i.focus()}
+function closeM(){$('#ov').classList.remove('on');if(pullPending)schedulePull(300)}
+function submitM(){const e=OK&&OK();if(e){$('#err').textContent=e}else closeM()}
+function ask(msg,fn){openM('Please confirm',`<p>${msg}</p>`,'Yes, delete',()=>{fn()});$('#modal .btn:last-child').classList.add('d')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM();else if(e.key==='Enter'&&OK&&$('#ov').classList.contains('on')&&e.target.tagName==='INPUT'){e.preventDefault();submitM()}});
+function labelize(){document.querySelectorAll('.tw table').forEach(tb=>{if(!tb.rows.length)return;const h=[...tb.rows[0].cells].map(c=>c.textContent.trim());[...tb.rows].slice(1).forEach(r=>{let i=0;[...r.cells].forEach(c=>{const l=h[i];if(l&&!(c.colSpan>1)&&c.dataset.label!==l)c.dataset.label=l;i+=c.colSpan||1})})})}
+new MutationObserver(labelize).observe(document.body,{childList:true,subtree:true});
+const val=id=>$('#'+id).value.trim();
+const field=(id,l,v='',t='text',x='')=>`<div class="fg"><label>${l}</label><input id="${id}" type="${t}" value="${esc(v)}" ${x}></div>`;
+const sel=(id,l,opts,v)=>`<div class="fg"><label>${l}</label><select id="${id}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select></div>`;
+const amt=(s,name,req)=>{if(s===''){return req?name+' is required.':0}const n=Number(s);if(!isFinite(n)||n<0)return name+' must be a number, 0 or more.';return n};
+/* nav */
+function nav(v,id){V=v;if(id)CUR=id;if(v==='trip')TAB='ov';SEARCH='';SRCF='all';R()}
+function R(){
+const tabs=[['dash','Dashboard'],['trips','All Trips'],['sheet','Financial Sheet'],['set','Settings / Backup']];
+const IC={dash:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',trips:'<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',sheet:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',set:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'},SH={dash:'Home',trips:'Trips',sheet:'Finance',set:'Backup'};
+$('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${V===k||(V==='trip'&&k==='trips')?'on':''}" onclick="nav('${k}')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg><span class="lg">${l}</span><span class="sh">${SH[k]}</span></button>`).join('');
+const m=$('#main');
+if(V==='dash')m.innerHTML=dash();else if(V==='trips')m.innerHTML=trips();else if(V==='trip'&&T(CUR))m.innerHTML=trip();
+else if(V==='sheet')m.innerHTML=sheet();else if(V==='set')m.innerHTML=settings();else{V='dash';R()}
+if(V==='sheet')sheetBody();window.scrollTo(0,0)}
+const cardH=(l,v,c='')=>{const [a,b]=String(v).split(' to ');return `<div class="card"><div class="l">${l}</div><div class="v ${c}">${a}</div>${b?`<div class="rg ${c}">to ${b}</div>`:''}</div>`};
+const tripRow=t=>{const [w,b]=both(t);return`<tr class="clk" onclick="nav('trip','${t.id}')"><td><b>${esc(t.name)}</b></td><td>${esc(t.dest)}</td><td>${fd(t.dep)}</td><td class="n">${t.clients.length}</td><td class="n">${rg(w,b,'rev')}</td><td class="n">${rg(w,b,'exp')}</td><td class="n" style="color:${w.profit<0?'var(--bad)':'var(--ok)'};font-weight:600">${rg(w,b,'profit')}</td></tr>`};
+const tripHead='<tr><th>Trip Name</th><th>Destination</th><th>Departure</th><th class="n">Travellers</th><th class="n">Revenue</th><th class="n">Expenses</th><th class="n">Profit</th></tr>';
+function dash(){const F=FT(),flt=TM!=='all'||TF||TTO,W=F.map(t=>calc(t,'w')),B=F.map(t=>calc(t,'b'));const S2=(X,k)=>sum(X,c=>c[k]);
+const rec=[...F].sort((a,b)=>(b.dep||'').localeCompare(a.dep||'')).slice(0,flt?999:8);
+return`<div class="top"><div><h1>Dashboard</h1><div class="sub">Your business at a glance</div></div><button class="btn big" onclick="tripForm()">+ Create New Trip</button></div>
+${tfbar()}<div class="grid">${cardH('Total Trips',F.length)}${cardH('Total Travellers',sum(F,t=>t.clients.length))}${cardH('Total Revenue',rgn(S2(W,'rev'),S2(B,'rev')))}${cardH('Total Expenses',rgn(S2(W,'exp'),S2(B,'exp')))}${cardH('Net Profit',rgn(S2(W,'profit'),S2(B,'profit')),S2(W,'profit')<0?'neg':'pos')}${cardH('Pending Client Payments',rgn(S2(W,'pend'),S2(B,'pend')))}${S2(B,'ag')>0?cardH('To Receive from Agents',inr(S2(B,'ag'))):''}</div>
+<h2>${flt?'Trips in this filter':'Recent trips'}</h2>${F.length?`<div class="tw"><table>${tripHead}${rec.map(tripRow).join('')}</table></div>`:`<div class="card empty">${S.trips.length?'No trips match this filter.':'No trips yet. Click “Create New Trip” to start.'}</div>`}`}
+function trips(){const F=FT();return`<div class="top"><div><h1>All Trips</h1><div class="sub">${F.length} of ${S.trips.length} trip(s)</div></div><button class="btn big" onclick="tripForm()">+ Create New Trip</button></div>
+${tfbar()}${F.length?`<div class="tw"><table>${tripHead.replace('</tr>','<th></th></tr>')}${[...F].sort((a,b)=>(b.dep||'').localeCompare(a.dep||'')).map(t=>tripRow(t).replace('</tr>',`<td onclick="event.stopPropagation()"><button class="btn sm d" onclick="delTrip('${t.id}')">Delete</button></td></tr>`)).join('')}</table></div>`:'<div class="card empty">No trips found for this filter.</div>'}`}
+function tripForm(id){const t=id?T(id):{};
+openM(id?'Edit Trip':'New Trip',field('f_n','Trip Name',t.name)+field('f_d','Destination',t.dest)+`<div class="row2">${field('f_dep','Departure Date',t.dep,'date')}${field('f_ret','Return Date',t.ret,'date')}</div><div class="fg"><label>Trip Description (optional)</label><textarea id="f_desc" rows="3">${esc(t.desc)}</textarea></div>`,'Save trip',()=>{
+const n=val('f_n'),d=val('f_d'),dep=val('f_dep'),ret=val('f_ret');
+if(!n)return'Enter a trip name.';if(!d)return'Enter a destination.';if(!dep)return'Choose a departure date.';if(!ret)return'Choose a return date.';if(ret<dep)return'Return date cannot be before departure.';
+if(id){Object.assign(t,{name:n,dest:d,dep,ret,desc:val('f_desc')})}else{const nt={id:uid(),name:n,dest:d,dep,ret,desc:val('f_desc'),clients:[],expenses:[],rooms:[]};S.trips.push(nt);CUR=nt.id;V='trip';TAB='ov'}
+save();R();toast('Trip saved')})}
+function delTrip(id){ask('Delete this trip with all its clients and expenses? This cannot be undone.',()=>{S.trips=S.trips.filter(t=>t.id!==id);if(CUR===id)V='trips';save();R();toast('Trip deleted')})}
+function trip(){const t=T(CUR),[w,c]=both(t);
+const head=`<div class="top"><div><h1>${esc(t.name)}</h1><div class="sub">${esc(t.dest)} · ${fd(t.dep)} to ${fd(t.ret)}${t.desc?'<br>'+esc(t.desc):''}</div></div>
+<div class="bar" style="margin:0"><button class="btn" onclick="reportsM('${t.id}')">⬇ Download PDF</button><button class="btn s" onclick="FSEL='${t.id}';nav('sheet')">Financial Sheet</button><button class="btn s" onclick="tripForm('${t.id}')">Edit</button><button class="btn d" onclick="delTrip('${t.id}')">Delete</button></div></div>
+<div class="tabs">${[['ov','Overview'],['cl','Clients'],['ex','Expenses'],['rm','Rooms']].map(([k,l])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';SEARCH='';SRCF='all';R()">${l}</button>`).join('')}</div>`;
+if(TAB==='cl')return head+clients(t);if(TAB==='ex')return head+exps(t);if(TAB==='rm')return head+rooms(t);
+const by=CATS.map(k=>{const L=t.expenses.filter(e=>e.cat===k);return[k,sum(L,e=>ep(e,'w')),sum(L,e=>ep(e,'b'))]}),mx=Math.max(1,...by.map(x=>x[1]));
+const pct=c.rev>0?Math.min(100,c.coll/c.rev*100):0;
+return head+`<div class="grid">${cardH('Total Revenue',rg(w,c,'rev'))}${cardH('Total Collection (from clients)',inr(c.coll))}${cardH('With Agents (to receive)',inr(c.ag))}${cardH('Pending Collection',rg(w,c,'pend'))}${cardH('Total Expenses',rg(w,c,'exp'))}${cardH('Paid to Vendors',inr(c.pv))}${cardH('Vendor Pending',rg(w,c,'vp'))}${cardH('Net Profit / Loss',rg(w,c,'profit'),w.profit<0?'neg':'pos')}${cardH('Profit Margin',w.m===c.m?c.m.toFixed(1)+'%':w.m.toFixed(1)+'% to '+c.m.toFixed(1)+'%',w.profit<0?'neg':'')}</div>
+${w.rev!==c.rev||w.exp!==c.exp?`<div class="card" style="margin-bottom:22px"><h2>Scenario comparison</h2><div class="tw plain" style="border:0;box-shadow:none"><table style="min-width:0"><tr><th></th><th class="n">Worst case</th><th class="n">Best case</th></tr><tr><td>Revenue</td><td class="n">${inr(w.rev)}</td><td class="n">${inr(c.rev)}</td></tr><tr><td>Expenses</td><td class="n">${inr(w.exp)}</td><td class="n">${inr(c.exp)}</td></tr><tr><td><b>Net Profit</b></td><td class="n"><b>${inr(w.profit)}</b></td><td class="n"><b>${inr(c.profit)}</b></td></tr><tr><td>Profit Margin</td><td class="n">${w.m.toFixed(1)}%</td><td class="n">${c.m.toFixed(1)}%</td></tr></table></div><p class="note">Worst case: undecided discounts are given and vendors charge their maximum quote. Best case: full price from clients and vendors at their lowest quote. Discount decisions can change revenue by ${inr(c.rev-w.rev)}; vendor quotes can change expenses by ${inr(w.exp-c.exp)}. Set a client to “Discount given” or “Full price”, or clear a vendor’s maximum, once it is final.</p></div>`:''}
+<div class="row2" style="align-items:start"><div class="card"><h2>Expense breakdown by category</h2>${w.exp?by.filter(x=>x[1]>0).map(([k,v,l])=>`<div class="brk"><span>${k}</span><div class="track"><div class="fill" style="width:${v/mx*100}%"></div></div><span class="n">${rgn(l,v)}</span></div>`).join(''):'<div class="note">No expenses added yet.</div>'}</div>
+<div class="card"><h2>Client collection</h2><div class="track"><div class="fill" style="width:${pct}%"></div></div><p class="note">${pct.toFixed(0)}% of booking value collected. Net profit uses full booking value minus all committed expenses, not cash received.</p><p>Travellers: <b>${t.clients.length}</b></p></div></div><div class="card" style="margin-top:14px"><h2>Bookings by source</h2>${srcSum(t)}</div>${c.ag>0?`<div class="card" style="margin-top:14px"><h2>To receive from agents</h2>${agSum(t)}</div>`:''}`}
+/* clients */
+function clients(t){const L=cf(t);
+return`<div class="bar"><input placeholder="Search clients" value="${esc(SEARCH)}" oninput="SEARCH=this.value;cbody()"><select onchange="SRCF=this.value;cbody()"><option value="all">All sources</option>${SRCS.map(x=>`<option ${SRCF===x?'selected':''}>${x}</option>`).join('')}</select><span class="sp"></span><button class="btn s" onclick="clientsPdf('${t.id}')">⬇ Clients PDF</button><button class="btn" onclick="clientForm()">+ Add Client</button></div><div id="cb">${ctable(t,L)}</div>`}
+function cbody(){const t=T(CUR);$('#cb').innerHTML=ctable(t,cf(t))}
+function ctable(t,L){if(!L.length)return'<div class="card empty">No clients found.</div>';
+return`<div class="tw"><table><tr><th>Client</th><th>Sharing</th><th>Booking Source</th><th class="n">Package</th><th class="n">Selling Price</th><th class="n">Received</th><th class="n">Balance</th><th>Status</th><th></th></tr>${L.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="note">${esc(c.phone||"No phone")}</div></td><td>${c.room}<div class="note">${c.gender}</div></td><td>${esc(c.src||"Direct")}${c.srcName?`<div class="note">${esc(c.srcName)}</div>`:""}</td><td class="n">${inr(c.price)}</td><td class="n">${priceCell(c)}</td><td class="n">${inr(recv(c))}${agDue(c)>0?`<div class="note">${inr(agDue(c))} with agent</div>`:''}</td><td class="n">${rgn(Math.max(0,pl(c)-recv(c)),ph(c)-recv(c))}</td><td><span class="tag t-${stat(c)}">${stat(c)}</span></td><td><button class="btn sm s" onclick="payM('${c.id}')">Payments</button> <button class="btn sm s" onclick="clientForm('${c.id}')">Edit</button> <button class="btn sm d" onclick="delClient('${c.id}')">Delete</button></td></tr>`).join('')}
+<tfoot><tr><td colspan="3">Total (${L.length})</td><td class="n">${inr(sum(L,c=>c.price))}</td><td class="n">${rgn(sum(L,pl),sum(L,ph))}</td><td class="n">${inr(sum(L,recv))}</td><td class="n">${rgn(sum(L,c=>Math.max(0,pl(c)-recv(c))),sum(L,c=>ph(c)-recv(c)))}</td><td colspan="2"></td></tr></tfoot></table></div>`}
+function clientForm(id){const t=T(CUR),c=id?t.clients.find(x=>x.id===id):{};
+openM(id?'Edit Client':'Add Client',field('f_n','Client Name',c.name)+field('f_p','Phone Number (optional)',c.phone||'','tel','placeholder="10-digit mobile number"')+`<div class="row2">${sel('f_g','Gender',['Male','Female','Other'],c.gender)}${sel('f_r','Room Sharing',['Double','Triple','Quad','Private'],c.room)}</div><div class="row2">${sel('f_s','Booking Source',SRCS,c.src||'Direct')}${field('f_sn','Source Name (agent / referrer, optional)',c.srcName)}</div><div class="row2">${field('f_pr','Package Price per Person (₹)',c.price??'','number','min="0" step="any"')}${id?'':field('f_a','Advance Received (₹)','','number','min="0" step="any"')}</div><div class="row2">${field('f_di','Discount Offered (₹, optional)',c.disc||'','number','min="0" step="any"')}${field('f_dd','Discount valid if advance paid by',c.ddate||'','date')}</div>${sel('f_dm','Final price decision',Object.values(DMT),DMT[c.dm||'tbd'])}${id?'':sel('f_aby','Advance received by',PBY,PBY[0])}<div class="note">If a discount is offered and the decision is “Not decided yet”, profit is shown for both cases. Payment status updates automatically.</div>`,'Save client',()=>{
+const n=val('f_n'),p=val('f_p'),digits=p.replace(/\D/g,'');
+if(!n)return'Enter the client name.';if(p&&(!/^\+?[\d\s-]+$/.test(p)||digits.length<10||digits.length>13))return'Enter a valid phone number (10 to 13 digits), or leave it empty.';
+const pr=amt(val('f_pr'),'Package price',1);if(typeof pr==='string')return pr;
+const di=amt(val('f_di'),'Discount');if(typeof di==='string')return di;if(di>pr)return'Discount cannot be more than the package price.';
+const dm=Object.keys(DMT).find(k=>DMT[k]===val('f_dm'))||'tbd';
+if(id){if(((di>0&&dm==='disc')?pr-di:pr)<recv(c))return'Final price cannot be less than the '+inr(recv(c))+' already received.';Object.assign(c,{name:n,phone:p,gender:val('f_g'),room:val('f_r'),src:val('f_s'),srcName:val('f_sn'),price:pr,disc:di,ddate:val('f_dd'),dm})}
+else{const a=amt(val('f_a'),'Advance');if(typeof a==='string')return a;if(a>((di>0&&dm==='disc')?pr-di:pr))return'Advance cannot be more than the package price.';
+t.clients.push({id:uid(),name:n,phone:p,gender:val('f_g'),room:val('f_r'),src:val('f_s'),srcName:val('f_sn'),price:pr,disc:di,ddate:val('f_dd'),dm,payments:a>0?[{id:uid(),date:today(),amt:a,by:isAg('f_aby')?'agent':'us',got:0}]:[]})}
+save();R();toast('Client saved')})}
+function delClient(id){ask('Delete this client and their payments?',()=>{const t=T(CUR);t.clients=t.clients.filter(c=>c.id!==id);(t.rooms||[]).forEach(r=>r.guests=r.guests.filter(g=>g!==id));save();R();toast('Client deleted')})}
+function payM(id){const t=T(CUR),c=t.clients.find(x=>x.id===id),bal=ph(c)-recv(c);
+const body=`<p><b>${esc(c.name)}</b> · Package ${inr(c.price)} · Final price ${rgn(pl(c),ph(c))} · Received ${inr(recv(c))} · Balance <b>${rgn(Math.max(0,pl(c)-recv(c)),bal)}</b>${agDue(c)>0?' · With agent <b>'+inr(agDue(c))+'</b>':''}</p>
+${c.payments.length?`<div class="tw"><table style="min-width:0"><tr><th>Date</th><th class="n">Amount</th><th>Received by</th><th class="n">Still with agent</th><th></th></tr>${c.payments.map(p=>{const d=p.by==='agent'?p.amt-(p.got||0):0;return`<tr><td>${fd(p.date)}</td><td class="n">${inr(p.amt)}</td><td>${p.by==='agent'?'Agent'+(c.srcName?' ('+esc(c.srcName)+')':''):'Us'}</td><td class="n">${p.by==='agent'?inr(d):'—'}</td><td>${d>0?`<button class="btn sm s" onclick="gotM('${c.id}','${p.id}')">Got from agent</button> `:''}<button class="btn sm d" onclick="delPay('${c.id}','${p.id}')">Remove</button></td></tr>`}).join('')}</table></div>`:'<div class="note">No payments recorded.</div>'}
+<h2 style="margin-top:16px">Add payment</h2><div class="row2">${field('f_pd','Payment Date',today(),'date')}${field('f_pa','Amount (₹)','','number','min="0" step="any"')}</div>${sel('f_pby','Payment received by',PBY,PBY[0])}<div class="acts" style="margin-top:0"><button class="btn" onclick="addPay('${c.id}')">Add payment</button></div>`;
+openM('Payments',body,null)}
+function addPay(id){const c=T(CUR).clients.find(x=>x.id===id),d=val('f_pd'),a=amt(val('f_pa'),'Amount',1);
+if(!d)return $('#err').textContent='Choose a payment date.';if(typeof a==='string')return $('#err').textContent=a;if(a<=0)return $('#err').textContent='Amount must be more than 0.';
+if(a>ph(c)-recv(c)+1e-9)return $('#err').textContent='Amount is more than the balance of '+inr(ph(c)-recv(c))+'.';
+c.payments.push({id:uid(),date:d,amt:a,by:isAg('f_pby')?'agent':'us',got:0});save();R();payM(id)}
+function gotM(cid,pid){const c=T(CUR).clients.find(x=>x.id===cid),p=c.payments.find(x=>x.id===pid),due=p.amt-(p.got||0);
+openM('Received from agent',`<p>${esc(c.name)} · ${esc(c.srcName||'Agent')} is holding <b>${inr(due)}</b>.</p>`+field('f_ga','Amount received from agent (₹)',due,'number','min="0" step="any"'),'Save',()=>{const a=amt(val('f_ga'),'Amount',1);if(typeof a==='string')return a;if(a<=0)return'Amount must be more than 0.';if(a>due+1e-9)return'Amount is more than the '+inr(due)+' due.';p.got=(p.got||0)+a;save();R();setTimeout(()=>payM(cid),0)})}
+function delPay(cid,pid){ask('Remove this payment?',()=>{const c=T(CUR).clients.find(x=>x.id===cid);c.payments=c.payments.filter(p=>p.id!==pid);save();R();setTimeout(()=>payM(cid),0)})}
+/* expenses */
+function exps(t){const L=t.expenses.filter(e=>ECAT==='all'||e.cat===ECAT);
+return`<div class="bar"><select onchange="ECAT=this.value;R()"><option value="all">All categories</option>${CATS.map(k=>`<option ${ECAT===k?'selected':''}>${k}</option>`).join('')}</select><span class="sp"></span><button class="btn s" onclick="financePdf('${t.id}')">⬇ Finance PDF</button><button class="btn" onclick="expForm()">+ Add Expense</button></div>
+${L.length?`<div class="tw"><table><tr><th>Category</th><th>Location</th><th>Vendor</th><th class="n">Total</th><th class="n">Paid</th><th class="n">Remaining</th><th>Payment Date</th><th>Notes</th><th></th></tr>${L.map(e=>`<tr><td>${e.cat}</td><td>${esc(e.loc)}</td><td>${esc(e.vendor)}</td><td class="n">${rgn(e.total,ep(e,'w'))}</td><td class="n">${inr(e.paid)}</td><td class="n">${rgn(e.total-e.paid,ep(e,'w')-e.paid)}</td><td>${fd(e.date)}</td><td style="white-space:normal;max-width:200px">${esc(e.notes)}</td><td><button class="btn sm s" onclick="expForm('${e.id}')">Edit</button> <button class="btn sm d" onclick="delExp('${e.id}')">Delete</button></td></tr>`).join('')}
+<tfoot><tr><td colspan="3">Total</td><td class="n">${rgn(sum(L,e=>e.total),sum(L,e=>ep(e,'w')))}</td><td class="n">${inr(sum(L,e=>e.paid))}</td><td class="n">${rgn(sum(L,e=>e.total-e.paid),sum(L,e=>ep(e,'w')-e.paid))}</td><td colspan="3"></td></tr></tfoot></table></div>`:'<div class="card empty">No expenses yet. Click “Add Expense”.</div>'}`}
+function expForm(id){const t=T(CUR),e=id?t.expenses.find(x=>x.id===id):{};
+openM(id?'Edit Expense':'Add Expense',sel('f_c','Expense Category',CATS,e.cat)+`<div class="row2">${field('f_l','Destination / Location',e.loc)}${field('f_v','Vendor Name',e.vendor)}</div><div class="row2">${field('f_t','Total Amount (₹) — lowest quote',e.total??'','number','min="0" step="any"')}${field('f_mx','Maximum Amount (₹) — only if not final',e.max||'','number','min="0" step="any"')}</div><div class="row2">${field('f_pa','Amount Paid (₹)',e.paid??'','number','min="0" step="any"')}${field('f_dt','Payment Date',e.date,'date')}</div><div class="fg"><label>Notes</label><textarea id="f_nt" rows="2">${esc(e.notes)}</textarea></div>`,'Save expense',()=>{
+const v=val('f_v');if(!v)return'Enter the vendor name.';const tot=amt(val('f_t'),'Total amount',1);if(typeof tot==='string')return tot;
+const mx=amt(val('f_mx'),'Maximum amount');if(typeof mx==='string')return mx;if(mx>0&&mx<tot)return'Maximum amount cannot be less than the lowest quote.';
+const pd=amt(val('f_pa'),'Amount paid');if(typeof pd==='string')return pd;if(pd>(mx>tot?mx:tot))return'Amount paid cannot be more than the total amount.';
+const o={cat:val('f_c'),loc:val('f_l'),vendor:v,total:tot,max:mx>tot?mx:0,paid:pd,date:val('f_dt'),notes:val('f_nt')};
+if(id)Object.assign(e,o);else t.expenses.push({id:uid(),...o});save();R();toast('Expense saved')})}
+function delExp(id){ask('Delete this expense?',()=>{const t=T(CUR);t.expenses=t.expenses.filter(e=>e.id!==id);save();R();toast('Expense deleted')})}
+/* financial sheet */
+function sheet(){if(!S.trips.length)return'<div class="top"><h1>Financial Sheet</h1></div><div class="card empty">Create a trip first. The sheet fills itself from clients and expenses.</div>';
+const F=FT();if(!F.length)return`<div class="top"><h1>Financial Sheet</h1></div>${tfbar()}<div class="card empty">No trips match this filter.</div>`;if(!F.find(t=>t.id===FSEL))FSEL=(F.find(t=>t.id===CUR)||F[0]).id;
+return`<div class="top"><div><h1>Financial Sheet</h1><div class="sub">Collected automatically from Clients and Expenses</div></div><div class="bar no-print" style="margin:0"><button class="btn s" onclick="csv()">Export CSV</button><button class="btn s" onclick="window.print()">Print</button><button class="btn s" onclick="clientsPdf(FSEL)">Clients PDF</button><button class="btn" onclick="financePdf(FSEL)">⬇ Finance PDF</button></div></div>
+${tfbar().replace('class="bar"','class="bar no-print"')}<div class="bar no-print"><select onchange="FSEL=this.value;R()">${F.map(t=>`<option value="${t.id}" ${t.id===FSEL?'selected':''}>${esc(t.name)}</option>`).join('')}</select><input placeholder="Search client, vendor, category" value="${esc(FQ)}" oninput="FQ=this.value;sheetBody()"><select onchange="FF=this.value;sheetBody()"><option value="all">Show all</option><option value="due" ${FF==='due'?'selected':''}>Only with balance due</option></select></div><div id="sb"></div>`}
+function srt(id,k){const s=SORT[id]||{};SORT[id]={k,d:s.k===k&&s.d==='asc'?'desc':'asc'};sheetBody()}
+function stbl(id,cols,rows,tot){const s=SORT[id];if(s)rows.sort((a,b)=>{const x=a[s.k],y=b[s.k];const r=typeof x==='number'?x-y:String(x).localeCompare(String(y));return s.d==='asc'?r:-r});
+if(!rows.length)return'<div class="card empty">Nothing to show.</div>';
+return`<div class="tw"><table><tr>${cols.map(([k,l,n])=>`<th class="sr ${n?'n':''}" onclick="srt('${id}','${k}')">${l}${s&&s.k===k?(s.d==='asc'?' ▲':' ▼'):''}</th>`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(([k,l,n])=>`<td class="${n?'n':''}">${n?inr(r[k]):esc(r[k])}</td>`).join('')}</tr>`).join('')}<tfoot><tr>${cols.map(([k,l,n],i)=>`<td class="${n?'n':''}">${n?inr(sum(rows,r=>r[k])):i===0?'Total':''}</td>`).join('')}</tr></tfoot></table></div>`}
+function sheetRows(t){return{c:t.clients.map(c=>({name:c.name,phone:c.phone,src:srcT(c),pkg:c.price,price:ph(c),dprice:pl(c),recv:recv(c),agdue:agDue(c),bal:ph(c)-recv(c),dbal:Math.max(0,pl(c)-recv(c))})),e:t.expenses.map(e=>({cat:e.cat,vendor:e.vendor,total:e.total,max:ep(e,'w'),paid:e.paid,pend:e.total-e.paid,pendmax:ep(e,'w')-e.paid}))}}
+function sheetBody(){const t=T(FSEL);if(!t||!$('#sb'))return;const q=FQ.toLowerCase(),r=sheetRows(t);
+const c=r.c.filter(x=>(!q||(x.name+x.phone+x.src).toLowerCase().includes(q))&&(FF==='all'||x.bal>0)),e=r.e.filter(x=>(!q||(x.cat+x.vendor).toLowerCase().includes(q))&&(FF==='all'||x.pend>0));
+const [w,k]=both(t);
+$('#sb').innerHTML=`<h2>Client receipts — ${esc(t.name)}</h2>${stbl('c',[['name','Client Name'],['phone','Phone Number'],['src','Booking Source'],['pkg','Package Price',1],['price','Selling Price',1],['dprice','If Discount Given',1],['recv','Amount Received',1],['agdue','With Agent (to receive)',1],['bal','Balance',1],['dbal','Balance if Discount',1]],c)}
+<h2 style="margin-top:22px">Vendor payments</h2>${stbl('e',[['cat','Expense Category'],['vendor','Vendor Name'],['total','Expense Amount (Min)',1],['max','Expense Amount (Max)',1],['paid','Paid Amount',1],['pend','Pending (Min)',1],['pendmax','Pending (Max)',1]],e)}
+<div class="grid" style="margin-top:22px">${cardH('Revenue',rg(w,k,'rev'))}${cardH('Expenses',rg(w,k,'exp'))}${cardH('Net Profit',rg(w,k,'profit'),w.profit<0?'neg':'pos')}${cardH('Collected from Clients',inr(k.coll))}${cardH('With Agents (to receive)',inr(k.ag))}</div>`}
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const slug=s=>s.replace(/[^\w]+/g,'_');
+function csv(){const t=T(FSEL),r=sheetRows(t),q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+let o=['Client Name,Phone Number,Booking Source,Package Price,Selling Price,If Discount Given,Amount Received,With Agent (to receive),Balance,Balance if Discount',...r.c.map(x=>[q(x.name),q(x.phone),q(x.src),x.pkg,x.price,x.dprice,x.recv,x.agdue,x.bal,x.dbal].join(','))].join('\n');
+o+='\n\nExpense Category,Vendor Name,Expense Amount (Min),Expense Amount (Max),Paid Amount,Pending (Min),Pending (Max)\n'+r.e.map(x=>[q(x.cat),q(x.vendor),x.total,x.max,x.paid,x.pend,x.pendmax].join(',')).join('\n');
+const [w,k]=both(t);o+=`\n\nScenario,Worst Case,Best Case\nTotal Revenue,${w.rev},${k.rev}\nTotal Expenses,${w.exp},${k.exp}\nNet Profit,${w.profit},${k.profit}\nPending Collection,${w.pend},${k.pend}\nVendor Pending,${w.vp},${k.vp}\nTotal Collection,${k.coll},${k.coll}\nWith Agents (to receive),${k.ag},${k.ag}`;
+dl('financial-sheet-'+slug(t.name)+'.csv','\uFEFF'+o,'text/csv');toast('CSV downloaded')}
+/* PDF report via print dialog (works offline) */
+const tbl=(h,rows,foot)=>`<table><tr>${h.map(x=>`<th class="${x[1]?'n':''}">${x[0]}</th>`).join('')}</tr>${rows.length?rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${h[i][1]?'n':''}">${v}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" style="text-align:center;color:#888">None</td></tr>`}${foot?`<tr class="f">${foot.map((v,i)=>`<td class="${h[i][1]?'n':''}">${v}</td>`).join('')}</tr>`:''}</table>`;
+const docHTML=(t,title,kpis,body)=>`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(t.name)} - ${title}</title><style>${PCSS}</style></head><body><div class="hd"><h1>${title}</h1><div>${esc(t.name)} · ${esc(t.dest)} · ${fd(t.dep)} to ${fd(t.ret)}</div></div><div class="pg"><div class="kpi">${kpis.map(k=>`<div><span>${k[0]}</span><b${k[2]?` style="color:${k[2]}"`:''}>${k[1]}</b></div>`).join('')}</div>${body}<div class="ft">Generated on ${fd(today())}</div></div></body></html>`;
+function reportsM(id){openM('Download PDF',`<p class="note">Pick a report. Then choose “Save as PDF” in the print window.</p><div class="pdfopts"><button class="btn" onclick="closeM();clientsPdf('${id}')">Clients report<small>Travellers, payments, balances</small></button><button class="btn" onclick="closeM();financePdf('${id}')">Finance report<small>Revenue, expenses, profit</small></button><button class="btn" onclick="closeM();roomPdf('${id}')">Room allotment<small>Who stays with whom</small></button></div>`,null)}
+function clientsPdf(id){const t=T(id);if(!t)return;const [w,c]=both(t);
+const pays=t.clients.flatMap(x=>x.payments.map(p=>[esc(x.name),fd(p.date),inr(p.amt),p.by==='agent'?'Agent'+(x.srcName?' ('+esc(x.srcName)+')':''):'Us',p.by==='agent'?inr(p.amt-(p.got||0)):'—']));
+printDoc(docHTML(t,'Clients Report',[['Travellers',t.clients.length],['Total booking value',rgn(w.rev,c.rev)],['Received from clients',inr(c.coll)],['Pending from clients',rgn(w.pend,c.pend)]],
+`<h2>Traveller List</h2>${tbl([['#'],['Name'],['Phone'],['Gender'],['Room'],['Booking Source']],t.clients.map((x,i)=>[i+1,esc(x.name),esc(x.phone||'—'),x.gender,x.room,esc(srcT(x))]))}
+<h2>Payment Summary</h2>${tbl([['Client'],['Package',1],['Selling Price',1],['Received',1],['Balance',1],['Status']],t.clients.map(x=>[esc(x.name),inr(x.price),rgn(pl(x),ph(x)),inr(recv(x)),rgn(Math.max(0,pl(x)-recv(x)),ph(x)-recv(x)),stat(x)]),['Total',inr(sum(t.clients,x=>x.price)),rgn(w.rev,c.rev),inr(c.coll),rgn(w.pend,c.pend),''])}
+<h2>Payment History</h2>${tbl([['Client'],['Date'],['Amount',1],['Received by'],['Still with agent',1]],pays)}
+${c.ag>0?`<h2>To Receive from Agents</h2>${agSum(t)}`:''}`))}
+function financePdf(id){const t=T(id);if(!t)return;const [w,c]=both(t),rng=w.rev!==c.rev||w.exp!==c.exp;
+const by=CATS.map(k=>{const L=t.expenses.filter(e=>e.cat===k);return[k,sum(L,e=>e.total),sum(L,e=>ep(e,'w')),sum(L,e=>e.paid)]}).filter(x=>x[2]>0);
+const row=(l,a,b)=>`<tr><td>${l}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`,col=v=>v<0?'#c0392b':'#14804a';
+printDoc(docHTML(t,'Finance Report',[['Total revenue',rgn(w.rev,c.rev)],['Total expenses',rgn(w.exp,c.exp)],['Collected from clients',inr(c.coll)],['Net profit / loss',rgn(w.profit,c.profit),col(w.profit)]],
+`<h2>Revenue &amp; Collection</h2>${tbl([['Item'],['Amount',1]],[['Travellers',t.clients.length],['Total revenue (booking value)',rgn(w.rev,c.rev)],['Total collection (received from clients)',inr(c.coll)],['&nbsp;&nbsp;of which still with agents',inr(c.ag)],['Pending collection',rgn(w.pend,c.pend)]])}
+<h2>Expense Breakdown</h2>${tbl([['Category'],['Total',1],['Paid',1],['Pending',1]],by.map(x=>[x[0],rgn(x[1],x[2]),inr(x[3]),rgn(x[1]-x[3],x[2]-x[3])]),['Total',rgn(w.exp,c.exp),inr(c.pv),rgn(w.vp,c.vp)])}
+<h2>Vendor Payment Details</h2>${tbl([['Category'],['Vendor'],['Location'],['Total',1],['Paid',1],['Pending',1],['Date']],t.expenses.map(e=>[e.cat,esc(e.vendor),esc(e.loc||'—'),rgn(e.total,ep(e,'w')),inr(e.paid),rgn(e.total-e.paid,ep(e,'w')-e.paid),fd(e.date)]),['Total','','',rgn(w.exp,c.exp),inr(c.pv),rgn(w.vp,c.vp),''])}
+<h2>Profit Summary${rng?' — Worst case vs Best case':''}</h2><table class="sum"><tr><th></th><th class="n">Worst case</th><th class="n">Best case</th></tr>${row('Total revenue',inr(w.rev),inr(c.rev))}${row('Total expenses',inr(w.exp),inr(c.exp))}${row('Pending collection',inr(w.pend),inr(c.pend))}${row('Vendor pending',inr(w.vp),inr(c.vp))}<tr class="big"><td>Net profit / loss</td><td class="n" style="color:${col(w.profit)}">${inr(w.profit)} (${w.m.toFixed(1)}%)</td><td class="n" style="color:${col(c.profit)}">${inr(c.profit)} (${c.m.toFixed(1)}%)</td></tr></table>${rng?'<p class="ft" style="text-align:left">Worst case: undecided discounts are given and vendors charge their maximum quote. Best case: full price from clients and vendors at their lowest quote.</p>':''}`))}
+/* room allotment */
+const CAP={Double:2,Triple:3,Quad:4,Private:1};
+const keep=fn=>{const y=window.scrollY||0;fn();R();window.scrollTo(0,y)};
+function rooms(t){t.rooms=t.rooms||[];const asg=new Set(t.rooms.flatMap(r=>r.guests)),un=t.clients.filter(c=>!asg.has(c.id));
+const pref=Object.keys(CAP).map(k=>[k,t.clients.filter(c=>c.room===k).length]).filter(x=>x[1]).map(x=>{const n=Math.ceil(x[1]/CAP[x[0]]);return x[0]+' × '+x[1]+' (needs '+n+' room'+(n>1?'s':'')+')'}).join(' · ');
+return `<div class="bar"><div class="note" style="flex:1 1 220px"><b>${t.rooms.length}</b> rooms · <b>${t.clients.length-un.length}</b> of ${t.clients.length} travellers allotted${pref?'<br>Wanted: '+pref:''}</div><button class="btn s" onclick="roomPdf('${t.id}')">⬇ Rooming PDF</button><button class="btn" onclick="roomForm()">+ Add Room</button></div>
+${t.rooms.length?`<div class="rgrid">${t.rooms.map(r=>roomCard(t,r,un)).join('')}</div>`:'<div class="card empty">No rooms yet. Click “Add Room”.</div>'}
+${un.length?`<h2 style="margin-top:22px">Not allotted (${un.length})</h2><div class="card">${un.map(c=>`<div class="line"><span><b>${esc(c.name)}</b> <span class="note">${c.gender} · wants ${c.room}</span></span><select onchange="assign('${c.id}',this.value)"><option value="">Choose room…</option>${t.rooms.filter(r=>r.guests.length<CAP[r.type]).map(r=>`<option value="${r.id}">${esc(r.name)} (${r.guests.length}/${CAP[r.type]})</option>`).join('')}</select></div>`).join('')}</div>`:''}`}
+function roomCard(t,r,un){const cap=CAP[r.type],gs=r.guests.map(id=>t.clients.find(c=>c.id===id)).filter(Boolean);
+return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(r.name)}</b><div class="note">${r.type} · ${gs.length}/${cap}${r.note?' · '+esc(r.note):''}</div></div><div style="display:flex;gap:6px"><button class="btn sm s" onclick="roomForm('${r.id}')">Edit</button><button class="btn sm d" onclick="delRoom('${r.id}')">Delete</button></div></div>
+<div style="margin:8px 0">${gs.map(c=>`<div class="line"><span>${esc(c.name)} <span class="note">${c.gender}${c.room!==r.type?' · wanted '+c.room:''}</span></span><button class="btn sm d" onclick="unassign('${r.id}','${c.id}')">Remove</button></div>`).join('')||'<div class="note">Empty</div>'}</div>
+${gs.length>=cap?'<span class="tag t-Paid">Full</span>':un.length?`<select style="width:100%" onchange="assign(this.value,'${r.id}')"><option value="">+ Add person…</option>${un.map(c=>`<option value="${c.id}">${esc(c.name)} (wants ${c.room})</option>`).join('')}</select>`:''}</div>`}
+function assign(cid,rid){if(!cid||!rid)return;const t=T(CUR),r=t.rooms.find(x=>x.id===rid);if(r.guests.length>=CAP[r.type]){toast('That room is full');return keep(()=>{})}
+keep(()=>{t.rooms.forEach(x=>x.guests=x.guests.filter(g=>g!==cid));r.guests.push(cid);save()})}
+function unassign(rid,cid){keep(()=>{const r=T(CUR).rooms.find(x=>x.id===rid);r.guests=r.guests.filter(g=>g!==cid);save()})}
+function roomForm(id){const t=T(CUR);t.rooms=t.rooms||[];const r=id?t.rooms.find(x=>x.id===id):{};
+openM(id?'Edit Room':'Add Room',field('f_rn','Room Name / Number',r.name,'text','placeholder="e.g. Room 101"')+sel('f_rt','Room Type',Object.keys(CAP),r.type||'Double')+field('f_rnote','Hotel / Notes (optional)',r.note||'')+(id?'':field('f_rc','How many such rooms?',1,'number','min="1" max="50"')),'Save room',()=>{
+const n=val('f_rn');if(!n)return'Enter a room name or number.';const ty=val('f_rt');
+if(id){if(r.guests.length>CAP[ty])return'This room already has '+r.guests.length+' people. Remove some first.';Object.assign(r,{name:n,type:ty,note:val('f_rnote')})}
+else{const k=parseInt(val('f_rc')||'1',10);if(!(k>=1&&k<=50))return'Enter a number of rooms between 1 and 50.';for(let i=1;i<=k;i++)t.rooms.push({id:uid(),name:k>1?n+' '+i:n,type:ty,note:val('f_rnote'),guests:[]})}
+save();R();toast('Room saved')})}
+function delRoom(id){ask('Delete this room? People in it become not allotted.',()=>{const t=T(CUR);t.rooms=t.rooms.filter(r=>r.id!==id);save();R();toast('Room deleted')})}
+const PCSS=`*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Inter,Arial,sans-serif;color:#1a2333;margin:0;font-size:11.5px;line-height:1.45}
+.hd{background:#0f2a52;color:#fff;padding:18px 24px}.hd h1{margin:0;font-size:21px}.hd div{opacity:.8;margin-top:4px}.pg{padding:16px 24px 20px}
+h2{color:#0f2a52;font-size:13px;margin:20px 0 8px;padding-left:8px;border-left:4px solid #5b9bdc;page-break-after:avoid}
+table{width:100%;border-collapse:collapse}th{background:#e8f1fc;color:#0f2a52;text-align:left;padding:6px 8px;font-size:11px;border-bottom:1px solid #cfe2f8}
+td{padding:6px 8px;border-bottom:1px solid #e9eef5;vertical-align:top}.n{text-align:right}.f td{font-weight:700;background:#f3f7fd}tr{page-break-inside:avoid}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi div{border:1px solid #dbe5f2;border-radius:8px;padding:10px 12px}.kpi span{display:block;color:#6b778c;font-size:10.5px}.kpi b{font-size:14px;color:#0f2a52}
+.ft{margin-top:22px;color:#8a95a8;font-size:10px;text-align:center}.sum td{padding:7px 8px}.big td{font-size:14px;font-weight:700;background:#e8f1fc}@page{margin:10mm}`;
+function printDoc(html){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0';document.body.appendChild(f);const d=f.contentWindow.document;d.open();d.write(html);d.close();toast('In the print window, choose “Save as PDF”');setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),3000)},400)}
+function roomPdf(id){const t=T(id);if(!t)return;const rs=t.rooms||[],asg=new Set(rs.flatMap(r=>r.guests)),un=t.clients.filter(c=>!asg.has(c.id)),gf=cid=>t.clients.find(c=>c.id===cid);
+printDoc(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(t.name)} - Rooming List</title><style>${PCSS}</style></head><body><div class="hd"><h1>Room Allotment</h1><div>${esc(t.name)} · ${esc(t.dest)} · ${fd(t.dep)} to ${fd(t.ret)}</div></div><div class="pg"><div class="kpi"><div><span>Rooms</span><b>${rs.length}</b></div><div><span>Beds</span><b>${sum(rs,r=>CAP[r.type])}</b></div><div><span>Travellers allotted</span><b>${t.clients.length-un.length} of ${t.clients.length}</b></div><div><span>Not allotted</span><b>${un.length}</b></div></div>
+<h2>Rooming List</h2><table><tr><th>#</th><th>Room</th><th>Type</th><th>Occupants</th><th>Notes</th></tr>${rs.length?rs.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.name)}</b></td><td>${r.type} (${r.guests.length}/${CAP[r.type]})</td><td>${r.guests.map(gf).filter(Boolean).map(c=>esc(c.name)+' ('+c.gender[0]+')'+(c.phone?' · '+esc(c.phone):'')).join('<br>')||'—'}</td><td>${esc(r.note)}</td></tr>`).join(''):'<tr><td colspan="5">No rooms created.</td></tr>'}</table>
+${un.length?`<h2>Not allotted</h2><table><tr><th>Name</th><th>Gender</th><th>Wants</th></tr>${un.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.gender}</td><td>${c.room}</td></tr>`).join('')}</table>`:''}</div></body></html>`)}
+/* settings */
+function settings(){return`<div class="top"><div><h1>Settings / Backup</h1><div class="sub">Your data is stored in the shared cloud database and syncs between both users. Download a backup now and then.</div></div></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><div class="card"><h2>Account</h2>${acctCard()}</div><div class="card"><h2>Backup</h2><p class="note">Download all trips as a JSON file.</p><button class="btn" onclick="backup()">Download backup</button></div>
+<div class="card"><h2>Restore</h2><p class="note">Load a backup file. This replaces ALL shared data for both users.</p><input type="file" accept=".json,application/json" onchange="restore(this)"></div>
+${legacyCard()}<div class="card"><h2>Erase all data</h2><p class="note">Permanently deletes every trip from the shared database, for both users.</p><button class="btn d" onclick="ask('Erase ALL trips, clients, payments and expenses from the shared database for BOTH users? This cannot be undone.',()=>{S={trips:[]};save();V='dash';R();toast('All data erased')})">Erase everything</button></div></div>`}
+function backup(){dl('trip-profit-backup-'+today()+'.json',JSON.stringify(S,null,2),'application/json');toast('Backup downloaded')}
+function restore(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.trips))throw 0;
+migrate(d);cloudIds(d);
+if(!confirm('Replace ALL shared data (both users) with this backup ('+d.trips.length+' trips)?'))return;S=d;save();V='dash';R();toast('Backup restored')}catch(e){toast('Invalid backup file')}};r.readAsText(f);inp.value=''}
+/* =====================================================================
+   CLOUD LAYER (Supabase). Everything above this line is the original CRM.
+   The CRM keeps working on the in-memory object S exactly as before.
+   save() now syncs changes (diff by record id) to Supabase instead of
+   localStorage, and remote changes are pulled in live.
+   ===================================================================== */
+const SB_URL='https://hcnwmkawsnueugtehqwz.supabase.co';
+const SB_KEY='sb_publishable_KoGsNvNoAGpQkLV94_6d7g_YGj5he6L'; /* publishable (public) key: safe in the browser. Never put a secret / service_role key here. */
+const USERS={gaurav:{user:'gaurav',email:'gaurav@llt.local',name:'Gaurav Surii'},akhil:{user:'akhil',email:'akhil@llt.local',name:'Akhil Garg'}};
+const userByEmail=e=>Object.values(USERS).find(u=>u.email===String(e||'').toLowerCase());
+const TBL=['trips','clients','payments','expenses','rooms'],ROOMT=['Double','Triple','Quad','Private'];
+const LEG_KEY='tpc_data',LEG_FLAG='tpc_cloud_import_done';
+const pick=(v,l,d)=>l.includes(v)?v:d;
+const chunk=(a,n)=>{const o=[];for(let i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const errMsg=e=>navigator.onLine===false?'You are offline':((e&&(e.message||e.details))||String(e));
+const isUuid=s=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s));
+/* deterministic uuid, so importing the same old record twice never duplicates it */
+function cyrb128(s){let h1=1779033703,h2=3144134277,h3=1013904242,h4=2773480762;for(let i=0,k;i<s.length;i++){k=s.charCodeAt(i);h1=h2^Math.imul(h1^k,597399067);h2=h3^Math.imul(h2^k,2869860233);h3=h4^Math.imul(h3^k,951274213);h4=h1^Math.imul(h4^k,2716044179)}
+h1=Math.imul(h3^(h1>>>18),597399067);h2=Math.imul(h4^(h2>>>22),2869860233);h3=Math.imul(h1^(h3>>>17),951274213);h4=Math.imul(h2^(h4>>>19),2716044179);return[(h1^h2^h3^h4)>>>0,(h2^h1)>>>0,(h3^h1)>>>0,(h4^h1)>>>0]}
+function hashUuid(str){const h=cyrb128(str).map(x=>x.toString(16).padStart(8,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-5'+h.slice(13,16)+'-'+'89ab'[parseInt(h[16],16)&3]+h.slice(17,20)+'-'+h.slice(20,32)}
+/* give every record a valid uuid (keeps ids that are already uuids) */
+function cloudIds(d){const mp={},m=(ty,id)=>{if(isUuid(id))return String(id).toLowerCase();const k=ty+':'+id;return mp[k]||(mp[k]=hashUuid('tpc|'+k))};
+d.trips.forEach(t=>{t.id=m('trip',t.id);t.clients.forEach(c=>{c.id=m('client',c.id);c.payments.forEach(p=>p.id=m('pay',p.id))});t.expenses.forEach(e=>e.id=m('exp',e.id));t.rooms.forEach(r=>{r.id=m('room',r.id);r.guests=r.guests.map(g=>m('client',g))})});return d}
+/* ---- app object <-> database rows ----
+   Column mapping to the EXISTING Supabase schema:
+   trips    : name->trip_name, dest->destination, dep->start_date, ret->end_date, desc->description (new column)
+   clients  : name, phone, gender, price->selling_price, trip_id (existing); room, src, srcName, disc, ddate, decision (new columns)
+   payments : amt->amount, date->payment_date, client_id (existing); received_by, agent_received (new columns)
+   expenses : cat->category, total->amount, notes->description, trip_id (existing); vendor, loc, max, paid, date (new columns)
+   rooms    : new table
+   Existing columns the CRM has no field for (clients.persons, payments.notes) are never overwritten on update. */
+const INS_EXTRA={clients:{persons:1}}; /* one CRM client = one traveller; written only when a NEW client row is inserted */
+function rowsOf(d){const RW={trips:[],clients:[],payments:[],expenses:[],rooms:[]};
+d.trips.forEach(t=>{RW.trips.push({id:t.id,trip_name:t.name||'',destination:t.dest||'',start_date:t.dep||null,end_date:t.ret||null,description:t.desc||''});
+t.clients.forEach(c=>{RW.clients.push({id:c.id,trip_id:t.id,name:c.name||'',phone:c.phone||'',gender:c.gender||'',room_pref:c.room||'',src:c.src||'Direct',src_name:c.srcName||'',selling_price:num(c.price),disc:num(c.disc),disc_date:c.ddate||null,decision:DMT[c.dm]?c.dm:'tbd'});
+c.payments.forEach(p=>RW.payments.push({id:p.id,client_id:c.id,payment_date:p.date||null,amount:num(p.amt),received_by:p.by==='agent'?'agent':'us',agent_received:p.by==='agent'?num(p.got):0}))});
+t.expenses.forEach(e=>RW.expenses.push({id:e.id,trip_id:t.id,category:e.cat||'Other Expenses',vendor:e.vendor||'',location:e.loc||'',amount:num(e.total),max_amount:num(e.max),paid:num(e.paid),pay_date:e.date||null,description:e.notes||''}));
+(t.rooms||[]).forEach(r=>RW.rooms.push({id:r.id,trip_id:t.id,name:r.name||'',room_type:r.type||'Double',note:r.note||'',guests:[...(r.guests||[])]}))});return RW}
+function fromRows(RW){const d={trips:[]},tm=new Map(),cm=new Map();
+RW.trips.forEach(r=>{const t={id:r.id,name:r.trip_name||'',dest:r.destination||'',dep:r.start_date||'',ret:r.end_date||'',desc:r.description||'',clients:[],expenses:[],rooms:[]};tm.set(r.id,t);d.trips.push(t)});
+RW.clients.forEach(r=>{const t=tm.get(r.trip_id);if(!t)return;const c={id:r.id,name:r.name||'',phone:r.phone||'',gender:pick(r.gender,['Male','Female','Other'],'Male'),room:pick(r.room_pref,ROOMT,'Double'),src:r.src||'Direct',srcName:r.src_name||'',price:num(r.selling_price),disc:num(r.disc),ddate:r.disc_date||'',dm:pick(r.decision,Object.keys(DMT),'tbd'),payments:[]};cm.set(r.id,c);t.clients.push(c)});
+RW.payments.forEach(r=>{const c=cm.get(r.client_id);if(!c)return;const ag=r.received_by==='agent';c.payments.push({id:r.id,date:r.payment_date||'',amt:num(r.amount),by:ag?'agent':'us',got:ag?num(r.agent_received):0})});
+RW.expenses.forEach(r=>{const t=tm.get(r.trip_id);if(!t)return;t.expenses.push({id:r.id,cat:pick(r.category,CATS,'Other Expenses'),loc:r.location||'',vendor:r.vendor||'',total:num(r.amount),max:num(r.max_amount),paid:num(r.paid),date:r.pay_date||'',notes:r.description||''})});
+RW.rooms.forEach(r=>{const t=tm.get(r.trip_id);if(!t)return;t.rooms.push({id:r.id,name:r.name||'',type:pick(r.room_type,ROOMT,'Double'),note:r.note||'',guests:Array.isArray(r.guests)?r.guests:[]})});return d}
+const snapOf=RW=>{const s={};TBL.forEach(t=>{s[t]=new Map(RW[t].map(r=>[r.id,{j:JSON.stringify(r)}]))});return s};
+const canon=RW=>TBL.map(t=>RW[t].map(r=>JSON.stringify(r)).sort().join('\n')).join('\u0001');
+const emptySnap=()=>{const s={};TBL.forEach(t=>s[t]=new Map());return s};
+/* ---- sync engine ---- */
+let sb=null,ME=null,chan=null,pollT=null,SNAP=emptySnap(),ver=0,savedVer=0,Q=Promise.resolve(),flushT=null,pullT=null,retryT=null,pullPending=false,syncState='ok',lastErr='',lastToast='',retryMs=5000,lastTs=0;
+const nextTs=()=>{lastTs=Math.max(lastTs+1,Date.now());return new Date(lastTs).toISOString()};
+const enqueue=fn=>{Q=Q.then(fn).catch(e=>{console.error(e)});return Q};
+const unsynced=()=>!!ME&&ver!==savedVer;
+const syncLabel=()=>({ok:'Synced',saving:'Saving…',error:'Not synced – retrying'}[syncState]||'');
+function renderAcct(){const el=$('#sidefoot');if(!el)return;el.innerHTML=ME?`<div class="who">${esc(ME.name)}</div><div><i class="dot ${syncState}"></i>${syncLabel()}</div><button class="btn sm s" onclick="logout()">Log out</button>`:''}
+function setSync(s,e){syncState=s;if(e)lastErr=errMsg(e);renderAcct()}
+const save=()=>{if(!ME)return;ver++;setSync('saving');clearTimeout(flushT);flushT=setTimeout(()=>enqueue(doFlush),250)};
+async function doFlush(){
+if(!sb||!ME)return;clearTimeout(retryT);
+const v=ver,cur=rowsOf(S),cs=snapOf(cur),up={},del={};
+TBL.forEach(t=>{up[t]=cur[t].filter(r=>{const o=SNAP[t].get(r.id);return!o||o.j!==cs[t].get(r.id).j});del[t]=[...SNAP[t].keys()].filter(id=>!cs[t].has(id))});
+if(TBL.every(t=>!up[t].length&&!del[t].length)){savedVer=v;setSync('ok');return}
+setSync('saving');
+try{
+for(const t of ['payments','expenses','rooms','clients','trips']){
+for(const part of chunk(del[t],40)){const{error}=await sb.from(t).delete().in('id',part);if(error)throw error;part.forEach(id=>SNAP[t].delete(id))}}
+for(const t of TBL){
+const nw=up[t].filter(r=>!SNAP[t].has(r.id)).map(r=>({...r,...(INS_EXTRA[t]||{}),created_at:nextTs()})),old=up[t].filter(r=>SNAP[t].has(r.id));
+for(const part of[...chunk(nw,200),...chunk(old,200)]){const{error}=await sb.from(t).upsert(part,{onConflict:'id'});if(error)throw error;part.forEach(r=>SNAP[t].set(r.id,cs[t].get(r.id)))}}
+retryMs=5000;lastToast='';if(ver===v){savedVer=v;setSync('ok')}
+}catch(e){console.error('sync error',e);
+if(e&&e.code==='23503'){toast('Another user changed or deleted something you were editing. Refreshing…');await doPull(true);return}
+setSync('error',e);const m=errMsg(e);if(m!==lastToast){lastToast=m;toast('Not saved to cloud: '+m+' (retrying)')}
+retryT=setTimeout(()=>enqueue(doFlush),retryMs);retryMs=Math.min(retryMs*2,60000)}}
+async function fetchAll(t){const out=[];for(let from=0;;from+=1000){const{data,error}=await sb.from(t).select('*').order('created_at',{ascending:true}).order('id',{ascending:true}).range(from,from+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
+async function doPull(force){
+if(!sb||!ME)return false;const v0=ver;
+if(!force){await doFlush();if(ver!==savedVer){if(syncState!=='error')schedulePull(400);return false}}
+try{const res=await Promise.all(TBL.map(fetchAll)),rows={};TBL.forEach((t,i)=>rows[t]=res[i]);
+if(!force&&ver!==v0){schedulePull(400);return false}
+const d=fromRows(rows);migrate(d);const RW=rowsOf(d),changed=canon(rowsOf(S))!==canon(RW);
+SNAP=snapOf(RW);if(force)savedVer=ver;if(changed||force){S=d;softRender()}
+retryMs=5000;lastToast='';setSync('ok');return true
+}catch(e){console.error('pull error',e);setSync('error',e);const m=errMsg(e);if(m!==lastToast){lastToast=m;toast('Could not load from cloud: '+m)}return false}}
+function schedulePull(ms=500){clearTimeout(pullT);pullT=setTimeout(()=>{if(!ME)return;if($('#ov').classList.contains('on')){pullPending=true;return}pullPending=false;enqueue(()=>doPull(false))},ms)}
+/* re-render after remote changes without losing scroll or the field being typed in */
+function softRender(){const a=document.activeElement;if(a&&$('#main').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){clearTimeout(softRender.t);softRender.t=setTimeout(softRender,1500);return}const y=window.scrollY||0;R();window.scrollTo(0,y)}
+function subscribe(){unsub();chan=sb.channel('crm-sync');TBL.forEach(t=>chan.on('postgres_changes',{event:'*',schema:'public',table:t},()=>schedulePull(600)));chan.subscribe(st=>{if(st==='SUBSCRIBED')schedulePull(100)})}
+function unsub(){if(chan&&sb){try{sb.removeChannel(chan)}catch(e){}}chan=null}
+function startPoll(){clearInterval(pollT);pollT=setInterval(()=>{if(ME&&!document.hidden)schedulePull(0)},30000)}
+document.addEventListener('visibilitychange',()=>{if(ME&&!document.hidden)schedulePull(200)});
+window.addEventListener('online',()=>{if(ME)enqueue(doFlush)});
+window.addEventListener('beforeunload',e=>{if(unsynced()){e.preventDefault();e.returnValue=''}});
+/* ---- login / logout ---- */
+function showLogin(msg){$('#boot').style.display='none';$('#app').classList.add('off');$('#login').style.display='flex';$('#lerr').textContent=msg||'';$('#lbtn').disabled=false;$('#lbtn').textContent='Sign in';setTimeout(()=>{const u=$('#lu');u&&u.focus()},50)}
+function bootMsg(m){$('#login').style.display='none';$('#boot').style.display='flex';$('#boot').innerHTML='<div>'+esc(m)+'</div><button class="btn s" onclick="location.reload()">Reload</button>'}
+async function doLogin(ev){ev.preventDefault();const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value,er=$('#lerr'),b=$('#lbtn');er.textContent='';
+if(!u||!p){er.textContent='Enter your username and password.';return}
+b.disabled=true;b.textContent='Signing in…';
+const usr=Object.prototype.hasOwnProperty.call(USERS,u)?USERS[u]:null;
+if(!usr){await sleep(700);er.textContent='Incorrect username or password.';b.disabled=false;b.textContent='Sign in';return}
+let r;try{r=await sb.auth.signInWithPassword({email:usr.email,password:p})}catch(e){r={error:e}}
+if(r.error||!r.data||!r.data.user){const m=String((r.error&&r.error.message)||'');er.textContent=/confirm/i.test(m)?'This account is not confirmed yet. Please contact the administrator.':(r.error&&r.error.status===429)||/rate|too many/i.test(m)?'Too many attempts. Please wait a minute and try again.':/fetch|network/i.test(m)?'Cannot reach the server. Check your internet connection.':'Incorrect username or password.';b.disabled=false;b.textContent='Sign in';return}
+$('#lp').value='';await startSession(r.data.user)}
+async function startSession(user){
+const me=userByEmail(user.email);
+if(!me){try{await sb.auth.signOut({scope:'local'})}catch(e){}return showLogin('This account is not allowed to use this CRM.')}
+const{data:ok,error}=await sb.rpc('is_authorized');
+if(error)return showLogin('The database is not ready: '+error.message);
+if(ok!==true){try{await sb.auth.signOut({scope:'local'})}catch(e){}return showLogin('This account is not authorised for the shared database.')}
+ME=me;V='dash';CUR=null;TAB='ov';SEARCH='';SRCF='all';TM='all';TF='';TTO='';
+$('#boot').style.display='none';$('#login').style.display='none';$('#app').classList.remove('off');
+$('#main').innerHTML='<div class="card empty">Loading your data…</div>';setSync('saving');
+const good=await enqueue(()=>doPull(true));
+if(!good){$('#main').innerHTML=`<div class="card empty">Could not load your data from the cloud.<br><span class="note">${esc(lastErr)}</span><br><br><button class="btn" onclick="retryLoad()">Try again</button> <button class="btn s" onclick="logout()">Log out</button></div>`;return}
+R();subscribe();startPoll();
+if(legacyData()&&!lsGet(LEG_FLAG))legacyPrompt()}
+async function retryLoad(){const{data}=await sb.auth.getSession();if(data&&data.session)startSession(data.session.user);else showLogin()}
+function goLogin(msg){ME=null;unsub();clearInterval(pollT);clearTimeout(flushT);clearTimeout(pullT);clearTimeout(retryT);S={trips:[]};SNAP=emptySnap();ver=savedVer=0;V='dash';CUR=null;closeM();renderAcct();showLogin(msg)}
+async function logout(){await enqueue(doFlush);if(unsynced()&&!confirm('Some changes have not been saved to the cloud yet. Log out anyway?'))return;
+const was=ME;ME=null;try{await sb.auth.signOut({scope:'local'})}catch(e){}ME=was;goLogin()}
+async function initApp(){
+if(!window.supabase||!window.supabase.createClient)return bootMsg('Could not load the Supabase library. Check your internet connection and reload.');
+sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&ME)goLogin('You have been signed out.')});
+let s=null;try{s=(await sb.auth.getSession()).data.session}catch(e){}
+if(s&&userByEmail(s.user.email))await startSession(s.user);else showLogin()}
+/* ---- import of the old browser-only (localStorage) data ---- */
+const cnt=d=>({t:d.trips.length,c:sum(d.trips,t=>t.clients.length),p:sum(d.trips,t=>sum(t.clients,c=>c.payments.length)),e:sum(d.trips,t=>t.expenses.length),r:sum(d.trips,t=>t.rooms.length)});
+function legacyData(){try{const raw=lsGet(LEG_KEY);if(!raw)return null;const d=JSON.parse(raw);if(d&&Array.isArray(d.trips)&&d.trips.length){migrate(d);return d}}catch(e){}return null}
+const legacyCard=()=>{const d=legacyData();if(!d)return'';const n=cnt(d);return`<div class="card"><h2>Import from this browser</h2><p class="note">Found ${n.t} trip(s) saved in this browser from before cloud sync. Import them into the shared database. Nothing in this browser is deleted.</p><button class="btn" onclick="legacyPrompt()">Review &amp; import</button></div>`};
+const acctCard=()=>`<p class="note">Signed in as <b>${esc(ME.name)}</b> (${esc(ME.user)}).</p><p class="note">Sync status: ${esc(syncLabel())}</p><button class="btn" onclick="logout()">Log out</button>`;
+function dlLegacy(){const raw=lsGet(LEG_KEY);if(raw){dl('trip-profit-local-backup-'+today()+'.json',raw,'application/json');toast('Backup downloaded')}}
+function legacyPrompt(){const d=legacyData();if(!d){toast('No data found in this browser');return}const n=cnt(d),have=S.trips.length;
+openM('Import existing data',`<p>Found data saved in this browser: <b>${n.t}</b> trips, <b>${n.c}</b> clients, <b>${n.p}</b> payments, <b>${n.e}</b> expenses, <b>${n.r}</b> rooms.</p><p class="note">${have?'The cloud database already has '+have+' trip(s). The import only adds trips that are not already there; nothing is overwritten or deleted, and importing twice does not create duplicates.':'The cloud database is empty.'} The copy in this browser is never deleted.</p><div class="pdfopts"><button class="btn" id="impbtn" onclick="runImport()">Import into cloud database</button><button class="btn s" onclick="dlLegacy()">Download a backup of this browser’s data first</button></div><div class="note" id="impst" style="margin-top:10px"></div>`,null)}
+async function runImport(){const d=legacyData();if(!d)return;const b=$('#impbtn'),st=$('#impst');b.disabled=true;st.textContent='Importing… please keep this window open.';
+try{cloudIds(d);const have=new Set(TBL.flatMap(t=>rowsOf(S)[t].map(r=>r.id))),add=d.trips.filter(t=>!have.has(t.id)),skipped=d.trips.length-add.length;
+S.trips.push(...add);save();await enqueue(doFlush);if(unsynced())throw new Error(lastErr||'Upload did not finish');
+await enqueue(()=>doPull(true));
+let bad=0;add.forEach(t=>{const x=T(t.id);if(!x||x.clients.length!==t.clients.length||x.expenses.length!==t.expenses.length||x.rooms.length!==t.rooms.length||sum(x.clients,c=>c.payments.length)!==sum(t.clients,c=>c.payments.length))bad++});
+if(bad)throw new Error(bad+' trip(s) did not match after upload. Nothing was deleted from this browser.');
+lsSet(LEG_FLAG,'1');const n=cnt({trips:add});R();
+openM('Import complete',`<p>Imported and verified: <b>${n.t}</b> trips, <b>${n.c}</b> clients, <b>${n.p}</b> payments, <b>${n.e}</b> expenses, <b>${n.r}</b> rooms.${skipped?'<br>'+skipped+' trip(s) were already in the cloud and were left as they are.':''}</p><p class="note">The old copy is still in this browser as a safety backup.</p>`,null)
+}catch(e){console.error(e);st.textContent='Import problem: '+errMsg(e)+' You can try again; nothing was lost.';b.disabled=false}}
+
+initApp();
+</script></body></html>
